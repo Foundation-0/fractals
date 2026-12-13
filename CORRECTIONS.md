@@ -187,3 +187,20 @@ Claims made during the exploration that did not survive it, kept so the record s
     See [cosmic-homogeneity](cosmic-homogeneity/).
 22. **"The nesting stops, the way a coastline's roughness stops at the size of molecules."** Points the wrong
     way. A coastline is rough down to a smallest scale; galaxy clustering is clumpy up to a largest one.
+
+## 12 November 2026: decoherence is not a record count
+
+23. **The Witness Map called its kernels information per hit and W > 1 classical behavior.**
+    The calculation estimates suppression of position interference relative to free spreading.
+    It does not calculate accessible information, redundant records or classical trajectories.
+    The model comments, page descriptions and readouts now state this distinction.
+
+    Riedel and Zurek's [thermal-illumination model](https://arxiv.org/html/1102.3179v2),
+    sections 2.3–2.4, distinguishes decoherence from the ability of scattered photons to carry
+    redundant position records. Isotropic thermal illumination can decohere without that redundancy.
+    Temperature and dilution in this repository do not specify the required angular photon state.
+
+    Numerical kernels, rates and public function names are unchanged. A long free spreading time
+    also does not forbid another method of preparing a superposition. The crowd panel computes
+    gravitational motion, not information stored in each star, and a decoherence rate is not
+    generally a particle-loss rate. These claims are now qualified.
