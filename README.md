@@ -237,14 +237,21 @@ node witness-map/table.mjs 1e-6 cryo     # 1 µm gap, everything in a 4 K vacuum
 node notes/bh-lensing.mjs                # every number in the black hole note
 node critical/table.mjs                  # the critical-point study's numbers (about 65 s)
 node orbits/table.mjs quick              # the orbits study's numbers, without its stability scans
+node turbulence/table.mjs quick          # the turbulence study's numbers from a short run (a few seconds)
+node turbulence/edges.mjs quick          # its cloud-edge code, as a smoke test (about a second)
+node turbulence/edges.mjs 256            # its cloud-edge table at 256 points per side (about a second)
+node halos/table.mjs                     # the halos study's tables (under a second)
+node cosmic-homogeneity/table.mjs        # the cosmic-homogeneity study's numbers (a few seconds)
 ```
 
 `witness-map/model.js` is the whole model, including `gravAtom` for the black hole note. It loads in Node
 (`require`) and in a browser (`window.WM`). `npm test` also checks `gravitational-atom/atom.js` (second study,
 below). The third study's checks, `tests/critical.mjs`, add about 65 s of seeded Monte Carlo runs, most of it
-percolation with nine seeds. CI runs every line above except the `critical/table.mjs` line: it repeats the tests'
-seeded runs and prints the results without checking them. The orbits study's full table (`node orbits/table.mjs`,
-about 11 minutes) is not run by CI either.
+percolation with nine seeds. CI runs every line above except the `critical/table.mjs` line, which repeats the tests'
+seeded runs and prints the results without checking them, and the `cosmic-homogeneity/table.mjs` line, whose
+headline numbers `tests/cosmic-homogeneity.mjs` checks. Nor does CI run the orbits study's full table (`node
+orbits/table.mjs`, about 11 minutes) or the turbulence study's long runs: its full table, its seed spreads and its
+cloud edges at 2048 points per side (see [turbulence](turbulence/)).
 
 ## Checks
 
