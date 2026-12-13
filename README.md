@@ -160,7 +160,7 @@ shorter-lived lumps: lump mass falls as m⁻³ and stirring time grows as m³.
   meets a fresh lump about every 0.7 million years. A change of tens of metres per second in a star's motion is
   a gravitational response. This calculation does not determine the information accessible in each star. Summed over near and far lumps,
   these kicks give Bar-Or et al.'s stirring time to within a factor of 3 (checked in `npm test`). Allali and
-  Hertzberg (2020, 2021) compute gravitational records of this kind, with the galaxy's gas as the recorder, for
+  Hertzberg (2020, 2021) compute gravitational decoherence of this kind, with the galaxy's gas as the environment, for
   dark matter put in two places at once. In the Milky Way, a superposition of where the dark matter is does not
   survive, while a superposition of the wave's phase does, since the phase shows up in gravity only as faint, fast
   ripples.
