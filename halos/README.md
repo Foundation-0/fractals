@@ -164,18 +164,18 @@ z = 60 takes 3.7 to 4.4σ.
 
 Halos near the cut-off form with a different shape: steeper ρ ∝ r^−1.5 centres, prompt cusps, not the r^−1 centres
 of larger halos (Ishiyama 2014; Angulo et al. 2017; Delos and White 2023). Phase-space simulations free of
-artificial fragmentation find them too (Ondaro-Mallea et al. 2024, as seen in search text). The inner slope is
-still about −1.3 at fifty times the cut-off mass (Ishiyama 2014). Whether the shapes stay different inside the
-halos built from them is contested. Delos and White (MNRAS) find that the cusps survive, at the smallest radii the
-simulations resolve; Angulo et al. find that major mergers flatten them. J. Wang et al. (2020) find NFW and Einasto
-profiles, nearly universal over 20 decades of mass from an Earth mass to clusters, and Delos and White suggest the
-cusps lie at radii those simulations do not resolve. Y. Wang, Bose, Frenk and Jenkins (2026), in zooms of hosts of
-5×10⁹ to 2×10¹⁰ M☉ with imposed free-streaming cut-offs, find both: under smooth accretion the whole profile turns
-NFW-like while the cusp stays visible in the particles of the original peak, "buried but not destroyed"; major
-mergers and early clumpy accretion destroy it (their early clumps are mostly artificial fragments, which they find
-act like real ones). J. Wang et al. zoomed eight times, each time into a smaller region of the previous
-level chosen to avoid any massive halo: their 20 decades are field halos of many masses, not a chain of halos
-inside halos.
+artificial fragmentation find them too (Ondaro-Mallea et al. 2024, as seen in search text). The inner slope is still
+about −1.3 at fifty times the cut-off mass (Ishiyama 2014). Whether the shapes stay different inside the halos built
+from them is contested. Delos and White (MNRAS) find that the cusps survive, at the smallest radii the simulations
+resolve; Angulo et al. find that major mergers flatten them. J. Wang et al. (2020) find NFW and Einasto profiles,
+nearly universal over 20 decades of mass from an Earth mass to clusters, and Delos and White suggest the cusps lie
+at radii those simulations do not resolve. Y. Wang, Bose, Frenk and Jenkins (2026; their Table 1 and Secs. 4.1 and
+6, as #35's review read the arXiv source), in zooms of hosts of 5×10⁹ to 2×10¹⁰ M☉ with imposed free-streaming
+cut-offs, find both: under smooth accretion the whole profile turns NFW-like while the cusp stays visible in the
+particles of the original peak, "buried but not destroyed"; major mergers and early clumpy accretion destroy it
+(their early clumps are mostly artificial fragments, whose effect on the density profile they find similar to a
+major merger's). J. Wang et al. zoomed eight times, each time into a smaller region of the previous level chosen to
+avoid any massive halo: their 20 decades are field halos of many masses, not a chain of halos inside halos.
 
 ## The spectrum twenty decades down
 
@@ -247,17 +247,18 @@ n = 1; 40 to 80 with scale-dependent spectra).
 
 ## Sources
 
-The authors read published values in abstracts and search results ("as seen in search text" in the checks and
-code), not in the papers' full texts, except where marked recalled. The independent review of #35 then read the
-primary sources in their arXiv LaTeX and confirmed those values ("checked in review"; Eisenstein and Hu's fitting
-range was not checked). Some values come from that reading alone ("as #35's review read it"): Green, Hofmann and
-Schwarz's transfer-function prefactor (the JCAP equations labelled dfs and dk), cut-off mass definition, damping
-mass and z_nl; Bringmann's and Cornell et al.'s use of the dark matter density; Diemand, Moore and Stadel's
-extrapolated 5×10¹⁵; Springel et al.'s sub-subhalo counts; Wang et al.'s method; Hui et al.'s (eq:jeans) and
-Marsh's (eqn:axion_jeans) normalisations; Schive, Chiueh and Broadhurst's core mass-radius relation; the
-runs Schive et al. fitted M₀ to (eq:MFFit); May and Springel's result; and Rogers and Peiris's half-mode mass. Aq-A's
-M50 (Springel et al.'s Table 1) and Schive, Chiueh and Broadhurst's fitted profile (in `table.mjs`; the equation
-labelled Soliton in their Supplementary Information) were recalled, then checked in review.
+The authors read published values in abstracts and search results ("as seen in search text" in the checks and code),
+not in the papers' full texts, except where marked recalled. The independent review of #35 then read the primary
+sources in their arXiv LaTeX and confirmed those values ("checked in review"; Eisenstein and Hu's fitting range was
+not checked). Some values come from that reading alone ("as #35's review read it"): Green, Hofmann and Schwarz's
+transfer-function prefactor (the JCAP equations labelled dfs and dk), cut-off mass definition, damping mass and
+z_nl; Bringmann's and Cornell et al.'s use of the dark matter density; Diemand, Moore and Stadel's extrapolated
+5×10¹⁵; Springel et al.'s sub-subhalo counts; Wang et al.'s method; Hui et al.'s (eq:jeans) and Marsh's
+(eqn:axion_jeans) normalisations; Schive, Chiueh and Broadhurst's core mass-radius relation; the runs Schive et al.
+fitted M₀ to (eq:MFFit); May and Springel's result; Rogers and Peiris's half-mode mass; and Y. Wang et al.'s host
+masses and their two channels for the cusps. Aq-A's M50 (Springel et al.'s Table 1) and Schive, Chiueh and
+Broadhurst's fitted profile (in `table.mjs`; the equation labelled Soliton in their Supplementary Information) were
+recalled, then checked in review.
 
 - A. M. Green, S. Hofmann and D. J. Schwarz, *The power spectrum of SUSY-CDM on sub-galactic scales*, MNRAS 353, L23 (2004). https://arxiv.org/abs/astro-ph/0309621
 - A. M. Green, S. Hofmann and D. J. Schwarz, *The first WIMPy halos*, JCAP 0508, 003 (2005). https://arxiv.org/abs/astro-ph/0503387
