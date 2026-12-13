@@ -7,7 +7,11 @@ A 1D landscape generator by midpoint displacement (Fournier, Fussell and Carpent
 Husain et al. 2022, Part II, sec. 3.2, eq. (3) with K = 1, plus a variogram estimator of the Hurst parameter H.
 `fractal-landscapes/model.js` is the whole model. It loads in Node (`require`) and in a browser (`window.FL`).
 
-Run: `node tests/fractal-landscapes.mjs` (also part of `npm test`).
+## Run it
+
+- `node tests/fractal-landscapes.mjs`: the checks below, in about 10 seconds (also part of `npm test`).
+- `node fractal-landscapes/table.mjs`: every number quoted in this README, 40,000 runs per H, about a minute.
+  `node fractal-landscapes/table.mjs quick` runs the same seeds with 2,000 runs, in a few seconds; CI runs that.
 
 ## The construction
 
@@ -24,13 +28,36 @@ Run: `node tests/fractal-landscapes.mjs` (also part of `npm test`).
 ## What the estimator measures
 
 `estimateH` fits log V(l) against log l over dyadic lags 1 to N/16, where V is the mean squared increment, and returns
-half the slope. On 2^11 + 1 points, free end, with independent seeds, its mean is about 0.293, 0.497 and 0.735 for
-H = 0.25, 0.5 and 0.75 (3000 runs each). So it does not simply recover H. The biases have separate causes:
+half the slope. On 2^11 + 1 points, free end, with independent seeds, its mean is 0.293, 0.498 and 0.735 for
+H = 0.25, 0.5 and 0.75 (40,000 runs each, standard errors 0.0002 or less). So it does not simply recover H.
 
-- the generator's departure from fBm, largest at small lags and small H (+0.04 at H = 0.25);
-- the estimator's own log-averaging bias, which an exact-fBm control isolates: about −0.004, −0.008 and −0.015 on
-  exact fBm with 257 points;
-- pinned ends, if used: the bridge pulls the H = 0.75 estimate down to about 0.71.
+The total bias splits exactly into two parts, all at the same 2^11 + 1 points. `exactVariogram` gives the generator's
+expected V(l) over all pairs, with no sampling noise, and fitting it gives what the estimator would return from a
+perfect average: 0.2946, 0.5000 and 0.7397. That separates:
+
+| H | total bias | generator's departure from fBm | estimator's averaging bias on this generator | same, on exact fBm |
+|---|---|---|---|---|
+| 0.25 | +0.043 | +0.045 | −0.0014 | −0.0018 |
+| 0.5 | −0.002 | 0.000 | −0.0020 | −0.0038 |
+| 0.75 | −0.015 | −0.010 | −0.0048 | −0.0087 |
+
+- The generator's departure is the noise-free fit minus H. It is largest at small H, zero at H = 0.5, and at
+  H = 0.75 it is about two thirds of the total.
+- The averaging bias is the mean minus the noise-free fit. It comes from averaging log V rather than V. The last
+  column is the same estimator on exact fBm (Davies–Harte, 40,000 runs), where the noise-free fit is H itself. It
+  has the same sign and size but is not the same number, because the two processes' variograms fluctuate
+  differently.
+- Pinned ends, if used, add a third part: the bridge pulls the H = 0.75 estimate down to about 0.71.
+
+## Where the repetition stops
+
+The local H, half the slope of the exact variogram between lags l and 2l, shows over which scales the profile
+repeats itself. For H = 0.5 it is 0.500 at every octave from 1 to 1024 points: the generator is self-similar there.
+For H = 0.25 it falls steadily from 0.359 at the smallest octave to 0.245 at the largest, crossing 0.25 near lag 512.
+For H = 0.75 it rises from 0.701 to 0.761, crossing 0.75 near lag 32. So for H ≠ 1/2 the profile never repeats
+itself exactly: its roughness drifts with scale, by 0.11 over ten octaves at H = 0.25 and by 0.06 at H = 0.75, and
+at the smallest lags it is closer to 1/2 than H is. A fit over a range of lags returns an average of this drift,
+which is the generator's departure in the table above. `table.mjs` prints the local H at every octave.
 
 D = 2 − H is the known graph dimension of fractional Brownian motion (Orey 1970, Adler 1981; see Gneiting, Ševčíková
 and Percival 2012). This study assumes it and does not test it. The test prints 2 − H_est with that label. Deriving D
@@ -43,15 +70,21 @@ not self-similar. Measuring D separately is left open.
 
 - input validation and exact repeatability;
 - the regression step alone: on V(l) = c l^2H it returns H to 1e-12;
+- `variogram` on the profile 0, 1, 3, 6, 10 against its hand-computed mean squares, and `estimateH` against an
+  independent fit written out in the test over lags 1 to N/16. These need no random numbers, so a variogram that
+  sums instead of averaging, or an estimator that fits a different lag range, fails them whatever the seeds;
 - exact second moments: y is linear in the displacements, so `exactAlignedVariance` computes the expected squared
   increment over dyadic-aligned pairs exactly. For the pinned generator it equals the closed form
-  (4/3)/(2^(2−2H) − 1) · [(l/N)^2H − (l/N)²] to 1e-9 at every lag. For the free end at H = 0.5 the exact variances
-  give H = 0.5 to 1e-9;
-- the generator against those exact moments, over 400 independent seeds, within 4 standard errors at lags 1, 4
-  and 16. A variogram that sums instead of averaging fails this check, and the test confirms that it does;
-- the estimator's mean over 200 independent seeds against its calibrated expectation (the 3000-run means above,
-  from a separate seed stream), within 4 standard errors;
-- the exact-fBm control (Cholesky, 257 points) and the pinned-bridge case, printed for comparison.
+  (4/3)/(2^(2−2H) − 1) · [(l/N)^2H − (l/N)²] to 1e-9 at the dyadic lags 1 to N/2. For the free end it is an
+  exact power law c · l^2H at every dyadic lag and every H, which checks the free end's amplitude;
+- the noise-free fits 0.2946, 0.5000 and 0.7397 quoted above, from `exactVariogram` at 2^11 + 1 points;
+- the generator against the exact aligned moments, over 400 independent seeds, within 4 standard errors at lags
+  1, 4 and 16 for each H;
+- the estimator's mean over 200 independent seeds against its calibrated expectation (the 40,000-run means above,
+  from a separate seed stream, printed by `table.mjs`), within 4 times the combined standard error of the two.
+  This detects a change in the code's output, not an error in it; the deterministic checks above do that;
+- a small exact-fBm control (Cholesky, 257 points) and the pinned-bridge case, printed for comparison. The
+  control at the quoted size is in `table.mjs`.
 
 ## What the model leaves out
 

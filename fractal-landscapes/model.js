@@ -5,7 +5,7 @@
  * to 0 with opts.pinned = true, which gives the classic FFC bridge. The increments are not
  * stationary for H != 1/2: pairs offset by half a lag have a different variance from
  * dyadic-aligned pairs, so variogram() averages over all pairs while exactAlignedVariance()
- * tracks the aligned ones. D = 2 - H is the known result for the graph dimension of fBm
+ * tracks the aligned ones and exactVariogram() the expectation over all pairs. D = 2 - H is the known result for the graph dimension of fBm
  * (Orey 1970, Adler 1981); this module does NOT test it.
  * No dependencies. Loads in Node (require) and browser (window.FL).
  */
@@ -25,8 +25,15 @@
   // fBm-consistent variance relative to the first midpoint.
   function endAmplitude(H) { return Math.pow(2, H) / Math.sqrt(1 - Math.pow(2, 2 * H - 2)); }
 
+  function checkOpts(opts) {
+    if (opts === null || typeof opts !== 'object') throw new RangeError('opts must be an object');
+    if (opts.pinned !== undefined && typeof opts.pinned !== 'boolean') throw new RangeError('opts.pinned must be a boolean');
+  }
+
   function generate(n, H, seed = 1, opts = {}) {
     checkNH(n, H);
+    if (!Number.isInteger(seed)) throw new RangeError('seed must be an integer');
+    checkOpts(opts);
     const rng = mulberry32(seed);
     const N = 1 << n;
     const pinned = opts.pinned === true;
@@ -47,6 +54,8 @@
 
   // Mean squared increment over all pairs (i, i+lag).
   function variogram(y, lags) {
+    if (!Array.isArray(y) || y.length < 2 || !y.every(Number.isFinite)) throw new RangeError('y must be an array of at least two finite numbers');
+    if (!Array.isArray(lags) || !lags.every(l => Number.isInteger(l) && l >= 1 && l < y.length)) throw new RangeError('each lag must be an integer in [1, y.length - 1]');
     return lags.map(lag => {
       let s = 0, cnt = 0;
       for (let i = 0; i + lag < y.length; i++) { const d = y[i + lag] - y[i]; s += d * d; cnt++; }
@@ -62,7 +71,9 @@
     const mx = xs.reduce((a, b) => a + b, 0) / m, my = ys.reduce((a, b) => a + b, 0) / m;
     let num = 0, den = 0;
     for (let i = 0; i < m; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) ** 2; }
-    return num / den / 2;
+    const h = num / den / 2;
+    if (!Number.isFinite(h)) throw new RangeError('fitH needs positive variances at two or more distinct lags');
+    return h;
   }
 
   // Powers of two 1, 2, 4, ... <= maxLag (and within the grid of N intervals).
@@ -73,6 +84,7 @@
   }
 
   function estimateH(y, opts = {}) {
+    if (!Array.isArray(y) || y.length < 3) throw new RangeError('estimateH needs an array of at least three points');
     const N = y.length - 1;
     const maxLag = opts.maxLag == null ? Math.floor(N / 16) : opts.maxLag;
     const lags = dyadicLags(N, maxLag);
@@ -80,16 +92,11 @@
     return fitH(variogram(y, lags));
   }
 
-  // Exact E[(y[i+lag]-y[i])^2] averaged over the dyadic-aligned pairs i = 0, lag, 2*lag, ...
-  // (i + lag <= N), by linear propagation: y is linear in the independent uniforms (the end draw
-  // and one per midpoint), each with variance amp^2/3, so each grid point carries a coefficient
-  // vector over those uniforms and the variance is the sum of squared coefficient differences
-  // times the variances. Exact for any n (cost is O(N^2)); meant for n up to 8 (N = 256).
-  function exactAlignedVariance(n, H, lag, opts = {}) {
-    checkNH(n, H);
+  // y is linear in independent uniforms (the end draw, when free, and one per midpoint), each with
+  // variance amp^2/3. linearForm returns, for every grid point, its coefficient vector over those
+  // uniforms, and the uniforms' variances. Cost and memory are O(N^2), so n is capped at 12 (N = 4096).
+  function linearForm(n, H, pinned) {
     const N = 1 << n;
-    if (!Number.isInteger(lag) || lag < 1 || lag > N) throw new RangeError('lag must be an integer in [1, N]');
-    const pinned = opts.pinned === true;
     const numU = pinned ? N - 1 : N; // midpoints (N-1) plus the end draw when free
     const coef = new Array(N + 1);
     for (let j = 0; j <= N; j++) coef[j] = new Float64Array(numU);
@@ -109,16 +116,50 @@
       step = half;
       amp *= Math.pow(0.5, H);
     }
+    return { N, coef, varU };
+  }
+  function pairVariance(coef, varU, i, j) {
+    const a = coef[i], b = coef[j];
+    let s = 0;
+    for (let u = 0; u < varU.length; u++) { const d = b[u] - a[u]; s += d * d * varU[u]; }
+    return s;
+  }
+  function checkExact(n, H, opts) {
+    checkNH(n, H);
+    if (n > 12) throw new RangeError('exact moments need n <= 12 (cost and memory grow as N^2)');
+    checkOpts(opts);
+  }
+  function checkDyadicLag(lag, N) {
+    if (!Number.isInteger(lag) || lag < 1 || lag > N || (lag & (lag - 1)) !== 0) throw new RangeError('lag must be a power of two in [1, N]');
+  }
+
+  // Exact E[(y[i+lag]-y[i])^2] averaged over the dyadic-aligned pairs i = 0, lag, 2*lag, ...
+  // (i + lag <= N). lag must be a power of two, so that the aligned pairs tile the grid.
+  function exactAlignedVariance(n, H, lag, opts = {}) {
+    checkExact(n, H, opts);
+    const { N, coef, varU } = linearForm(n, H, opts.pinned === true);
+    checkDyadicLag(lag, N);
     let acc = 0, cnt = 0;
-    for (let i = 0; i + lag <= N; i += lag) {
-      const a = coef[i], b = coef[i + lag];
-      let s = 0;
-      for (let j = 0; j < numU; j++) { const d = b[j] - a[j]; s += d * d * varU[j]; }
-      acc += s; cnt++;
-    }
+    for (let i = 0; i + lag <= N; i += lag) { acc += pairVariance(coef, varU, i, i + lag); cnt++; }
     return acc / cnt;
   }
 
-  const api = { generate, variogram, fitH, dyadicLags, estimateH, exactAlignedVariance };
+  // Exact expected value of variogram(y, lags) for the generator: E[(y[i+lag]-y[i])^2] averaged over
+  // all pairs, aligned or not, which is what estimateH fits. Fitting it with fitH gives the estimate
+  // a noise-free variogram would give, so it separates the generator's departure from fBm from the
+  // estimator's averaging bias.
+  function exactVariogram(n, H, lags, opts = {}) {
+    checkExact(n, H, opts);
+    const { N, coef, varU } = linearForm(n, H, opts.pinned === true);
+    if (!Array.isArray(lags)) throw new RangeError('lags must be an array');
+    lags.forEach(l => checkDyadicLag(l, N));
+    return lags.map(lag => {
+      let acc = 0, cnt = 0;
+      for (let i = 0; i + lag <= N; i++) { acc += pairVariance(coef, varU, i, i + lag); cnt++; }
+      return { lag, v: acc / cnt };
+    });
+  }
+
+  const api = { mulberry32, generate, variogram, fitH, dyadicLags, estimateH, exactAlignedVariance, exactVariogram };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FL = api;
 })(typeof window !== 'undefined' ? window : globalThis);

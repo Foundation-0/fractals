@@ -42,6 +42,10 @@ with Claude (Anthropic), for [Foundation0](https://github.com/Foundation-0/f0).
   continues. The fractal edges of the Taurus clouds (dimension 1.36) agree in number with laboratory turbulent
   surfaces, but the two measure different things, and across clouds the dimension runs from about 1.2 to 1.6
   ([turbulence](turbulence/)).
+- **A computer landscape repeats its roughness exactly only in one case.** Midpoint displacement, the classic
+  way to draw fractal terrain, makes a profile with a chosen roughness H. Only at H = 1/2 is that roughness the
+  same at every scale; otherwise it drifts by up to 0.11 over ten doublings of scale, and a fit returns 0.293
+  for H = 0.25 ([fractal-landscapes](fractal-landscapes/)).
 
 Some repetition across scales has to be tuned, and some sets its own range. At a critical point, such as water's
 liquid-vapour critical point or the Curie temperature of a magnet whose spins point only up or down, fluctuations
@@ -207,11 +211,6 @@ but only within about 100 pc of the centre, too far in for the lensed images to 
 copy of its algebra, and `npm test` fails if the two disagree. Details, the lens systems with anomaly and black
 hole data, and a reshaped test: [notes/bh-lensing.md](notes/bh-lensing.md) (issue #1).
 
-## Fractal landscapes
-
-[Midpoint-displacement landscapes](fractal-landscapes/README.md): a 1D generator with Hurst parameter H and a
-variogram estimator, with the estimator's measured bias and exact-moment checks in `npm test`.
-
 ## Run it
 
 Needs Node 18 or later, nothing else. The checks run on every pull request, on Node 18, 20 and 22.
@@ -222,6 +221,7 @@ node witness-map/table.mjs               # every object at a 250 nm gap, then th
 node witness-map/table.mjs 1e-6 cryo     # 1 µm gap, everything in a 4 K vacuum
 node notes/bh-lensing.mjs                # every number in the black hole note
 node critical/table.mjs                  # the critical-point study's numbers (about 65 s)
+node fractal-landscapes/table.mjs quick  # the landscapes study's numbers, 2,000 runs (drop quick: 40,000, about a minute)
 ```
 
 `witness-map/model.js` is the whole model, including `gravAtom` for the black hole note. It loads in Node
