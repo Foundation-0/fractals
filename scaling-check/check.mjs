@@ -14,6 +14,11 @@ const rat = r => {
   if (n <= 0n || d <= 0n) throw new RangeError('positive rationals only');
   return [n, d];
 };
+const signedRat = r => {
+  const n = big(r[0]), d = big(r[1]);
+  if (d <= 0n) throw new RangeError('denominator must be positive');
+  return [n, d];
+};
 
 // A decimal string such as "0.7819" or "-12.71" as [num, den] (num may be negative; den > 0). No float is made.
 export function dec(s) {
@@ -24,11 +29,12 @@ export function dec(s) {
   return [num, 10n ** BigInt(frac.length)];
 }
 
-// Sign (+1, 0, -1) of (y_b/y_a)^q - (x_b/x_a)^p, in integers only.
+// Sign (+1, 0, -1) of (y_b/y_a)^q - (x_b/x_a)^p, in integers only. Requires x_b > x_a and q > 0.
 export function cmpPower(xa, xb, ya, yb, p, q) {
   const Q = big(q), P = big(p);
   if (Q <= 0n) throw new RangeError('q must be positive');
   const [xan, xad] = rat(xa), [xbn, xbd] = rat(xb), [yan, yad] = rat(ya), [ybn, ybd] = rat(yb);
+  if (xbn * xad <= xan * xbd) throw new RangeError('scales must be strictly increasing (x_b > x_a)');
   const ryn = ybn * yad, ryd = ybd * yan; // y_b / y_a
   const rxn = xbn * xad, rxd = xbd * xan; // x_b / x_a
   const lhs = P >= 0n ? ryn ** Q * rxd ** P : ryn ** Q * rxn ** -P;
@@ -48,25 +54,35 @@ export function pairsFor(n, mode) {
 // True when every slope the mode looks at lies in the closed bracket [lo, hi]; lo and hi are [p, q] with q > 0.
 export function exponentIn(xs, ys, lo, hi, mode = 'window') {
   if (xs.length !== ys.length || xs.length < 2) throw new RangeError('need two or more points, xs and ys the same length');
-  for (const [i, j] of pairsFor(xs.length, mode)) {
-    if (cmpPower(xs[i], xs[j], ys[i], ys[j], lo[0], lo[1]) < 0) return false;
-    if (cmpPower(xs[i], xs[j], ys[i], ys[j], hi[0], hi[1]) > 0) return false;
+  const [loP, loQ] = signedRat(lo), [hiP, hiQ] = signedRat(hi);
+  const X = xs.map(rat), Y = ys.map(rat);
+  for (let k = 0; k + 1 < X.length; k++) {
+    if (X[k + 1][0] * X[k][1] <= X[k][0] * X[k + 1][1]) throw new RangeError('scales must be strictly increasing (x_b > x_a)');
+  }
+  for (const [i, j] of pairsFor(X.length, mode)) {
+    if (cmpPower(X[i], X[j], Y[i], Y[j], loP, loQ) < 0) return false;
+    if (cmpPower(X[i], X[j], Y[i], Y[j], hiP, hiQ) > 0) return false;
   }
   return true;
 }
 
 // Same test when the printed values are base-2 logarithms of y at x = 2^n (a column such as log2 <|u_n|^2> against shell
 // n). Then (y_b/y_a)^q >= (x_b/x_a)^p reads 2^(q dL) >= 2^(p dn), that is q dL >= p dn, with dL a difference of decimals.
-// ns are integers, ls are [num, den] decimals (den > 0, num any sign). Integers only.
+// ns are strictly increasing integers, ls are [num, den] decimals (den > 0, num any sign). Integers only.
 export function exponentInLog2(ns, ls, lo, hi, mode = 'window') {
   if (ns.length !== ls.length || ns.length < 2) throw new RangeError('need two or more points, ns and ls the same length');
-  for (const [i, j] of pairsFor(ns.length, mode)) {
-    const dn = big(ns[j]) - big(ns[i]);
-    const [an, ad] = ls[i], [bn, bd] = ls[j];
+  const [loP, loQ] = signedRat(lo), [hiP, hiQ] = signedRat(hi);
+  const N = ns.map(big), L = ls.map(signedRat);
+  for (let k = 0; k + 1 < N.length; k++) {
+    if (N[k + 1] <= N[k]) throw new RangeError('scales must be strictly increasing (n_b > n_a)');
+  }
+  for (const [i, j] of pairsFor(N.length, mode)) {
+    const dn = N[j] - N[i];
+    const [an, ad] = L[i], [bn, bd] = L[j];
     const dLn = bn * ad - an * bd, dLd = ad * bd; // L_b - L_a = dLn / dLd, dLd > 0
     // slope = dLn / (dLd dn); compare q * dLn against p * dLd * dn (dn > 0)
-    if (big(lo[1]) * dLn < big(lo[0]) * dLd * dn) return false;
-    if (big(hi[1]) * dLn > big(hi[0]) * dLd * dn) return false;
+    if (loQ * dLn < loP * dLd * dn) return false;
+    if (hiQ * dLn > hiP * dLd * dn) return false;
   }
   return true;
 }
@@ -101,8 +117,11 @@ export function lnFixed(num, den) { // ln(num/den) times 10^80, truncated
 }
 // Sign of q ln(y_b/y_a) - p ln(x_b/x_a), or 0 when its size is under 10^(-60) (a tie or too close to call).
 export function cmpPowerByLogs(xa, xb, ya, yb, p, q) {
+  const Q = big(q), P = big(p);
+  if (Q <= 0n) throw new RangeError('q must be positive');
   const [xan, xad] = rat(xa), [xbn, xbd] = rat(xb), [yan, yad] = rat(ya), [ybn, ybd] = rat(yb);
-  const v = big(q) * lnFixed(ybn * yad, ybd * yan) - big(p) * lnFixed(xbn * xad, xbd * xan);
+  if (xbn * xad <= xan * xbd) throw new RangeError('scales must be strictly increasing (x_b > x_a)');
+  const v = Q * lnFixed(ybn * yad, ybd * yan) - P * lnFixed(xbn * xad, xbd * xan);
   const tiny = 10n ** (SCALE_DIGITS - 60n);
   return v > tiny ? 1 : v < -tiny ? -1 : 0;
 }

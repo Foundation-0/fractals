@@ -14,6 +14,7 @@ let fails = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `\n      ${detail}` : ''}`); if (!ok) fails++; };
 const R = (n, d = 1) => [BigInt(n), BigInt(d)];
 const throws = f => { try { f(); return false; } catch { return true; } };
+const throwsType = (f, Cls) => { try { f(); return false; } catch (e) { return e instanceof Cls; } };
 
 // 1. Known answers for one pair of scales.
 {
@@ -29,6 +30,14 @@ const throws = f => { try { f(); return false; } catch { return true; } };
   check('Refuses q <= 0, zero or negative values, non-integers', throws(() => cmpPower(R(1), R(2), R(1), R(2), 1, 0)) &&
     throws(() => cmpPower(R(1), R(2), [0n, 1n], R(2), 1, 1)) && throws(() => cmpPower(R(1), R(2), R(1), [-2n, 1n], 1, 1)) &&
     throws(() => cmpPower(R(1), R(2), R(1), R(2), 0.5, 1)));
+  check('Refuses duplicate or descending scales (x_b <= x_a) with RangeError in cmpPower and exponentIn',
+    throwsType(() => cmpPower(R(2), R(2), R(1), R(1), 100, 1), RangeError) &&
+    throwsType(() => cmpPower(R(2, 1), R(4, 2), R(1), R(2), 1, 1), RangeError) &&
+    throwsType(() => cmpPower(R(4), R(2), R(16), R(4), 1, 1), RangeError) &&
+    throwsType(() => exponentIn([[2, 1], [2, 1]], [[1, 1], [1, 1]], [100, 1], [100, 1], 'window'), RangeError) &&
+    throwsType(() => exponentIn([[4, 1], [2, 1]], [[16, 1], [4, 1]], [1, 1], [3, 1], 'window'), RangeError) &&
+    throwsType(() => exponentIn([R(1), R(3), R(2), R(4)], [R(1), R(3), R(2), R(4)], [1, 1], [2, 1], 'window'), RangeError) &&
+    throwsType(() => exponentIn([R(1), R(2)], [R(1), R(2)], [5, 1], [1, -1], 'window'), RangeError));
   check('Decimal strings parse to exact fractions, no float', dec('0.7819')[0] === 7819n && dec('0.7819')[1] === 10000n && dec('-12.71')[0] === -1271n && throws(() => dec('1e-3')));
 }
 
@@ -115,6 +124,19 @@ const throws = f => { try { f(); return false; } catch { return true; } };
   const ls = ['0', '1.5', '3', '4.5'].map(dec);
   check('Printed-log2 known answer: slope exactly 3/2 is accepted by [3/2, 3/2] and not by [1, 7/5] or [8/5, 2]',
     exponentInLog2([0, 1, 2, 3], ls, [3, 2], [3, 2]) && !exponentInLog2([0, 1, 2, 3], ls, [1, 1], [7, 5]) && !exponentInLog2([0, 1, 2, 3], ls, [8, 5], [2, 1]));
+  check('Printed-log2 coerces safe Number pairs in ls without mixing BigInt and Number',
+    exponentInLog2([0, 2], [[6, 1], [10, 1]], [2, 1], [2, 1], 'window') &&
+    !exponentInLog2([0, 2], [[6, 1], [10, 1]], [3, 1], [4, 1], 'window'));
+  check('Printed-log2 refuses non-positive denominators (lo, hi, ls), duplicate/descending ns, and non-integer ls',
+    throwsType(() => exponentInLog2([0, 2], [[6, 1], [10, 1]], [1, -1], [3, 1], 'window'), RangeError) &&
+    throwsType(() => exponentInLog2([0, 2], [[6, 1], [10, 1]], [1, 0], [3, 1], 'window'), RangeError) &&
+    throwsType(() => exponentInLog2([0, 2], [[6, 1], [10, 1]], [5, 1], [1, -1], 'window'), RangeError) &&
+    throwsType(() => exponentInLog2([0, 2], [[6, -1], [10, 1]], [1, 1], [3, 1], 'window'), RangeError) &&
+    throwsType(() => exponentInLog2([0, 2], [[6, 1], [10, -1]], [1, 1], [3, 1], 'window'), RangeError) &&
+    throwsType(() => exponentInLog2([0, 2], [[6, 0], [10, 1]], [1, 1], [3, 1], 'window'), RangeError) &&
+    throwsType(() => exponentInLog2([2, 2], [[6, 1], [6, 1]], [100, 1], [100, 1], 'window'), RangeError) &&
+    throwsType(() => exponentInLog2([4, 2], [[10, 1], [6, 1]], [1, 1], [3, 1], 'window'), RangeError) &&
+    throwsType(() => exponentInLog2([0, 1], [[0.5, 1], [2, 1]], [1, 1], [2, 1], 'window'), TypeError));
 }
 
 // 6. Must-fail controls. Each control runs a deliberately broken version and requires it to give the wrong answer where
