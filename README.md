@@ -53,6 +53,10 @@ with Claude (Anthropic), for [Foundation0](https://github.com/Foundation-0/f0).
   continues. The fractal edges of the Taurus clouds (dimension 1.36) agree in number with laboratory turbulent
   surfaces, but the two measure different things, and across clouds the dimension runs from about 1.2 to 1.6
   ([turbulence](turbulence/)).
+- **A computer landscape repeats its roughness exactly only in one case.** Midpoint displacement, the classic
+  way to draw fractal terrain, makes a profile with a chosen roughness H. Only at H = 1/2 is that roughness the
+  same at every scale; otherwise it drifts by up to 0.11 over ten doublings of scale, and a fit returns 0.293
+  for H = 0.25 ([fractal-landscapes](fractal-landscapes/)).
 - **Halos nest inside halos, down to a floor the dark matter particle sets.** Dark matter clumps from the
   bottom up, and a Milky Way's halo holds subhalos that hold their own. For a 100 GeV WIMP the nesting spans
   16 to 18 decades in mass, down to halos of 10⁻⁶ to 10⁻⁴ Suns; below that, the particle's coupling to the
@@ -236,6 +240,7 @@ node witness-map/table.mjs               # every object at a 250 nm gap, then th
 node witness-map/table.mjs 1e-6 cryo     # 1 µm gap, everything in a 4 K vacuum
 node notes/bh-lensing.mjs                # every number in the black hole note
 node critical/table.mjs                  # the critical-point study's numbers (about 65 s)
+node fractal-landscapes/table.mjs quick  # the landscapes study's numbers, 2,000 runs (drop quick: 40,000, about a minute)
 node orbits/table.mjs quick              # the orbits study's numbers, without its stability scans
 ```
 

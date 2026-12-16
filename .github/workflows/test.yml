@@ -38,5 +38,6 @@ jobs:
       - run: node turbulence/table.mjs quick
       - run: node turbulence/edges.mjs quick
       - run: node turbulence/edges.mjs 256
+      - run: node fractal-landscapes/table.mjs quick
       - run: node orbits/table.mjs quick
       - run: node halos/table.mjs
