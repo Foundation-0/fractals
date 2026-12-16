@@ -17,7 +17,7 @@ import posixpath
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = 'https://foundation-0.github.io/fractals/'
+SITE = 'https://fractals.fdn0.org/'
 PAGES = ['index.html', '404.html', 'gravitational-atom/index.html']
 errs = []
 
