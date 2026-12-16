@@ -111,7 +111,7 @@ What it shows:
    Compton wavelength, ħ/(mc), about 0.06 pc for 10⁻²² eV. It is not a validated prediction for a particle
    confined to such a small region.
 
-Interactive version: **https://foundation-0.github.io/fractals/** (`index.html` at the root of this repository, served by GitHub Pages; it loads `witness-map/model.js` directly).
+Interactive version: **https://fractals.fdn0.org/** (`index.html` at the root of this repository, served by GitHub Pages; it loads `witness-map/model.js` directly).
 
 ## The crowd wave: where the map stops
 
@@ -309,7 +309,7 @@ tables.
 ## Second study: the gravitational atom
 
 Hydrogen and a gravitational atom drawn side by side at the same scale:
-**https://foundation-0.github.io/fractals/gravitational-atom/** (`gravitational-atom/index.html`, which loads
+**https://fractals.fdn0.org/gravitational-atom/** (`gravitational-atom/index.html`, which loads
 `gravitational-atom/atom.js`, the whole model; `window.GA` in a browser, `require` in Node).
 
 A particle of mass μ held by a pull that weakens as 1/r has levels E = μc²(1 − α²/2n²), a Bohr radius
