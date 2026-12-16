@@ -9,6 +9,10 @@ critical exponents) and several of the windows' ends are collected in [notes/sel
 Status: **exploration, not peer reviewed, no new result claimed.** Started 16 October 2026 by Aska Digital
 with Claude (Anthropic), for [Foundation0](https://github.com/Foundation-0/f0).
 
+## Connections across Foundation0
+
+[Research note: records, changing scales and collective waves](notes/convergences-20261112.md) connects this repository to the 12 November 2026 convergence study. It separates published evidence, model calculations and proposed tests.
+
 ## Where the intuition holds, and where it breaks
 
 - **Atoms are not little solar systems.** In a stationary atomic state, an electron has a spread of
@@ -20,6 +24,13 @@ with Claude (Anthropic), for [Foundation0](https://github.com/Foundation-0/f0).
   with gravity in place of electric attraction (the "gravitational atom"). It is still a wave cloud, not
   planets on orbits. The same equation, a wave held by a pull that weakens with distance, gives the same
   solution at any scale. The nesting lives in the equations, not the objects.
+- **Solar systems are not little galaxies, except at the Milky Way's centre.** Around one dominant mass, orbits follow
+  Kepler's law at every radius. The planets match it to 0.13%, about what they weigh together against the Sun. Across
+  the Milky Way's disk the speed instead stays between 200 and 234 km/s, because the mass is spread out. A Kepler
+  region ends where its host's tide wins, at a density ratio rather than a size: 1.4 pc for the Sun in the Galaxy,
+  0.36 au for Jupiter. In a three-body model a planet keeps moons, and the Sun comets, out to about half that
+  radius, though passing stars cut the Oort cloud shorter. The Milky Way has its own small solar system around its
+  central black hole, about 1.3 pc in radius ([orbits](orbits/)).
 - **Quantum paths are fractal, between two lengths.** A free particle's path, recorded by position
   measurements finer than ħ/p, has fractal dimension 2, against 1 for a classical trajectory (Abbott and Wise,
   1981); below ħ/mc, in a single-particle model, the speed of light makes it smooth again. Its surroundings draw
@@ -46,6 +57,13 @@ with Claude (Anthropic), for [Foundation0](https://github.com/Foundation-0/f0).
   way to draw fractal terrain, makes a profile with a chosen roughness H. Only at H = 1/2 is that roughness the
   same at every scale; otherwise it drifts by up to 0.11 over ten doublings of scale, and a fit returns 0.293
   for H = 0.25 ([fractal-landscapes](fractal-landscapes/)).
+- **Halos nest inside halos, down to a floor the dark matter particle sets.** Dark matter clumps from the
+  bottom up, and a Milky Way's halo holds subhalos that hold their own. For a 100 GeV WIMP the nesting spans
+  16 to 18 decades in mass, down to halos of 10⁻⁶ to 10⁻⁴ Suns; below that, the particle's coupling to the
+  radiation, and then its own motion, have smoothed everything out. For wave dark matter at the lightest masses
+  still allowed it spans only 3 to 8 decades, depending on which bound holds, cut off by quantum pressure.
+  The first halos form with steeper centres; whether those survive inside the halos built from them is still
+  argued ([halos](halos/)).
 
 Some repetition across scales has to be tuned, and some sets its own range. At a critical point, such as water's
 liquid-vapour critical point or the Curie temperature of a magnet whose spins point only up or down, fluctuations
@@ -213,7 +231,8 @@ hole data, and a reshaped test: [notes/bh-lensing.md](notes/bh-lensing.md) (issu
 
 ## Run it
 
-Needs Node 18 or later, nothing else. The checks run on every pull request, on Node 18, 20 and 22.
+Needs Node 18 or later. `tests/pont-witness.mjs` also needs `python3` (3.10 or later; CI pins 3.12) for the
+[stellar red-noise note](notes/mhd-intermittency.md). The checks run on every pull request, on Node 18, 20 and 22.
 
 ```
 npm test                                 # checks the model against published numbers
@@ -222,13 +241,15 @@ node witness-map/table.mjs 1e-6 cryo     # 1 µm gap, everything in a 4 K vacuum
 node notes/bh-lensing.mjs                # every number in the black hole note
 node critical/table.mjs                  # the critical-point study's numbers (about 65 s)
 node fractal-landscapes/table.mjs quick  # the landscapes study's numbers, 2,000 runs (drop quick: 40,000, about a minute)
+node orbits/table.mjs quick              # the orbits study's numbers, without its stability scans
 ```
 
 `witness-map/model.js` is the whole model, including `gravAtom` for the black hole note. It loads in Node
 (`require`) and in a browser (`window.WM`). `npm test` also checks `gravitational-atom/atom.js` (second study,
 below). The third study's checks, `tests/critical.mjs`, add about 65 s of seeded Monte Carlo runs, most of it
 percolation with nine seeds. CI runs every line above except the `critical/table.mjs` line: it repeats the tests'
-seeded runs and prints the results without checking them.
+seeded runs and prints the results without checking them. The orbits study's full table (`node orbits/table.mjs`,
+about 11 minutes) is not run by CI either.
 
 ## Checks
 
@@ -375,6 +396,10 @@ Newman's measurements (`tests/critical.mjs`).
 Mistakes found along the way are in [CORRECTIONS.md](CORRECTIONS.md). Open questions are the
 [issues](https://github.com/Foundation-0/fractals/issues).
 
+## Scaling across cosmic time
+
+[Research note: scaling across cosmic time](notes/acceleration-evolution.md) connects this project's bounded scaling tests to gravity's acceleration-evolution study (pending independent reproduction). The evolution exponent is not a fractal dimension, and visual resemblance alone supplies no cosmological mechanism.
+
 ## Sources
 
 - E. Joos and H. D. Zeh, *The emergence of classical properties through interaction with the environment*, Z. Phys. B 59, 223 (1985). https://doi.org/10.1007/BF01725541
@@ -433,6 +458,10 @@ The critical point (the full list is in [critical/README.md](critical/README.md#
 - F. Kos, D. Poland, D. Simmons-Duffin and A. Vichi, *Precision islands in the Ising and O(N) models*, JHEP 08, 036 (2016). https://doi.org/10.1007/JHEP08(2016)036 (https://arxiv.org/abs/1603.04436)
 - P. J. Linstrom and W. G. Mallard (eds.), *NIST Chemistry WebBook, NIST Standard Reference Database 69* (retrieved 18 October 2026), water, phase change data: critical point 647 ± 2 K and 220.64 bar. https://doi.org/10.18434/T4D303
 - A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769, 1 (2018). https://doi.org/10.1016/j.physrep.2018.08.001 (https://arxiv.org/abs/1808.06186)
+
+## Research value assessment
+
+The [12 November assessment](notes/value-assessment-20261112.md) records the bounded next study on fold mechanics, its evidence and its stopping gates. It is pending independent reproduction and human scientific review.
 
 ## Licence
 
