@@ -1,0 +1,85 @@
+{
+  "A_inert_prime_2": {
+    "min_poly_roots_mod_2": [],
+    "quotient_by_2_is_field": true,
+    "quotient_by_2_size": 4,
+    "two_squares_residue_pairs_checked_mod_2": 16,
+    "two_squares_residue_pairs_checked_mod_4": 256,
+    "two_squares_zero_mod_2_iff_equal_mod_2": true,
+    "two_squares_zero_mod_4_iff_both_even": true,
+    "two_squares_zero_mod_4_pair_count": 16,
+    "unit_2_plus_3phi_divisible_by_2": false,
+    "unit_2_plus_3phi_equals_phi_pow_4": true,
+    "unit_2_plus_3phi_norm": 1
+  },
+  "B_icosians_on_3_sphere": {
+    "closed_under_quaternion_product": true,
+    "closure_products_checked": 14400,
+    "coordinates_not_divisible_by_2_histogram": {
+      "0": 8,
+      "3": 96,
+      "4": 16
+    },
+    "squared_norm_of_every_doubled_vertex": "4 + 0*phi",
+    "vertex_count": 120,
+    "vertices_with_at_least_3_coordinates_not_divisible_by_2": 112
+  },
+  "C_ramified_prime_5": {
+    "boost_directions": [
+      "(0, 1, phi)",
+      "(phi, 0, 1)"
+    ],
+    "boost_inverse_is_boost_of_negated_direction": true,
+    "boosts_preserve_form": "-T^2 + (phi + 2)(y1^2 + y2^2 + y3^2)",
+    "commutator": "C = B1 B2 B1^-1 B2^-1",
+    "k_range": [
+      1,
+      8
+    ],
+    "min_poly_is_square_mod_5": "(x - 3)^2",
+    "min_poly_roots_mod_5": [
+      3
+    ],
+    "residue_map_phi_to": 3,
+    "scaled_trace_residue_mod_sqrt5": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "sqrt5_equals_2phi_minus_1": true,
+    "trace_C_pow_k": [
+      "(73 + 16*phi)/25",
+      "(785 + 992*phi)/625",
+      "(22052 + 21248*phi)/15625",
+      "(1200289 + 61504*phi)/390625",
+      "(35901961 - 4176720*phi)/9765625",
+      "(536080708 + 60599296*phi)/244140625",
+      "(4044313145 + 5738613872*phi)/6103515625",
+      "(179376425537 + 55327891328*phi)/152587890625"
+    ],
+    "trace_C_pow_k_denominator_equals_25_pow_k": true,
+    "trace_C_pow_k_denominators": [
+      25,
+      625,
+      15625,
+      390625,
+      9765625,
+      244140625,
+      6103515625,
+      152587890625
+    ]
+  },
+  "D_controls": {
+    "boost_does_not_preserve_plain_minkowski_form": true,
+    "icosians_minus_one_vertex_not_closed": true,
+    "perturbed_vertex_rejected": true,
+    "residue_map_phi_to_2_rejected": true,
+    "wrong_denominator_rejected": true
+  },
+  "status": "PASS"
+}
